@@ -141,4 +141,4 @@ cd android
 
 ## 📄 许可证
 
-仓库暂未附带 LICENSE 文件，如需开源发布请自行添加合适的许可证。
+本项目采用 [MIT License](LICENSE)，可自由使用、修改与分发，唯需保留版权声明。版权所有者为「工时记录 App 贡献者」，如需署名个人或组织，请修改 `LICENSE` 中的 `Copyright` 行。
