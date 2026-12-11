@@ -52,93 +52,94 @@
 | `AppDatabase.kt` / `KvDao.kt` / `KvEntity.kt` | Room 数据库定义 |
 | `MainActivity.kt` | 注册插件、处理返回键与文件关联启动 |
 
-前端 12 个模块（`js/01-core.js` ~ `12-webdav.js`）拼接压缩为 `app.min.js`，App 只加载这一个文件。
+前端 12 个模块（`js/01-core.js` ~ `12-webdav.js`）拼接压缩为 `app.min.js`，由 App 直接加载。
 
 ---
 
 ## 📁 项目结构
 
 ```
-.
-├── android/                               # 原生安卓工程（可独立用 Android Studio 打开）
+工时记录-Android/
+├── android/                         # 原生安卓工程（可直接用 Android Studio 打开）
 │   ├── app/src/main/
-│   │   ├── java/com/worktime/app/         # 9 个 Kotlin 源文件（插件 / Room / 调度）
-|   |   ├── assets/public/                  # ★ Web 前端唯一真相源（App 直接加载这里）
+│   │   ├── java/com/worktime/app/   # 9 个 Kotlin 插件 / 组件
+│   │   ├── assets/public/            # ★ Web 前端唯一真相源
 │   │   │   ├── index.html / style.css / version.json
-│   │   │   └── js/01-core.js … 12-webdav.js + app.min.js
-|   |   └── res/                            # 图标、启动图、FileProvider 配置
-│   ├── vendor/capacitor-android/           # 内置 Capacitor 源码模块（无需 npm install）
+│   │   │   └── js/                   # 01-core.js … 12-webdav.js + app.min.js
+│   │   ├── res/                      # 图标、启动图、FileProvider 路径
+│   │   └── AndroidManifest.xml       # 文件关联 / 权限
+│   ├── vendor/capacitor-android/     # 内置 Capacitor 源码（免 npm install）
 │   ├── build.gradle / variables.gradle / settings.gradle / gradlew
 │   └── ...
 ├── capacitor.config.json
-├── package.json
-├── README.md
-└── .gitignore
+├── package.json / package-lock.json
+├── README.md / LICENSE.md / .gitignore
+└── 交接说明.md                        # 构建 / 版本 / 陷阱说明（给接手者）
 ```
 
-> **前端唯一真相源是 `android/app/src/main/assets/public/`**，App 直接从此加载 `app.min.js`，无需任何同步步骤。仓库不含根级 `www/`（已在 `.gitignore` 中排除），不要执行 `npx cap sync`。
+> **前端唯一真相源是 `android/app/src/main/assets/public/`**，App 直接从此加载 `app.min.js`，无需任何同步步骤。仓库不含根级 `www/`（已在 `.gitignore` 排除），**不要执行 `npx cap sync`**。
 
 ---
 
 ## 🚀 构建
 
 ### 方式 A：Android Studio（推荐）
-用 Android Studio（Hedgehog 及以上）打开仓库的 `android/` 目录，等待 Gradle 同步，菜单 **Build → Build APK(s)**，产物在 `android/app/build/outputs/apk/debug/app-debug.apk`。Capacitor 源码已内置，**无需 `npm install`**。
+用 Android Studio（Giraffe 及以上）打开仓库的 `android/` 目录，Gradle 会自动下载 AGP 8.2.1 与 SDK 34；菜单 **Build → Build APK(s)**，产物在 `android/app/build/outputs/apk/debug/app-debug.apk`。Capacitor 源码模块已 vendor 进工程，**无需 `npm install`**。
 
 ### 方式 B：命令行（需 JDK 17 + Android SDK）
 ```bash
 cd android
-./gradlew assembleDebug          # 首次会自动下载 Gradle 8.2.1 分发包
+./gradlew assembleDebug
 # 网络受限时可离线构建：/opt/gradle-8.2.1/bin/gradle assembleDebug --offline --no-daemon
 # 产物：app/build/outputs/apk/debug/app-debug.apk
 ```
 
 默认产物为 **debug 包**，未配置正式签名；如需上架，请在 `android/app/build.gradle` 的 `signingConfigs` 中配置密钥。
 
-> ⚠️ **不要执行 `npx cap sync`**：本工程已移除对根级 `www/` 的同步依赖，前端资源唯一真相源是 `assets/public/`，`cap sync` 反而会破坏现有配置。
+> ⚠️ **不要执行 `npx cap sync`**：前端唯一真相源是 `assets/public/`，`cap sync` 会破坏现有非标准布局。
 
 ---
 
 ## 📖 使用说明
 
-**云端备份配置**：在「设置」中填入 WebDAV 的 `baseUrl`、目录、账号密码并测试连接，即可手动上传，或开启后台自动备份。恢复时选择「从云端恢复」，默认取服务器上最新的一份，也可从列表自选。
-
-**备份文件名**：留空即由原生自动生成带日期的文件名；云端会保留多份历史，不会互相覆盖。
+- **云端备份配置**：在「设置」中填写 WebDAV 的 `baseUrl` / 目录 / 账号密码，可先测试连接，再手动上传或开启后台自动备份。
+- **备份文件名**：留空即由原生按日期自动生成 `工时记录备份_YYYYMMDD_HHmm.json`，云端累积多份历史，不互相覆盖。
+- **恢复**：选择「从云端恢复」默认取服务器最新一份，也可弹窗自选任意历史版本。
 
 ---
 
 ## 🔖 版本号约定（重要）
 
-每次修改都要迭代版本号，且**同步以下 5 处真相源**：
+每次修改都要迭代版本号，并**同步以下 5 处真相源**：
 
-| 真相源 | 位置 | 当前值 |
-|---|---|---|
-| Gradle | `android/app/build.gradle` | `versionCode 4000` / `versionName "4.0.0"` |
-| 版本文件 | `assets/public/version.json` | `4.0.0` |
-| UI 常量 | `js/08-ui.js` → `APP_VERSION` + `FALLBACK_CHANGELOG` | `4.0.0` |
-| 压缩产物 | `js/app.min.js` → 常量 `M` + 日志数组 `D`（App 实际加载） | `4.0.0` |
-| APK 元数据 | 由 Gradle 生成 | `4.0.0` |
+| 真相源 | 位置 |
+|---|---|
+| `build.gradle` | `versionCode` / `versionName` |
+| `version.json` | `version` / `build` / `updateAt` |
+| `08-ui.js` | `APP_VERSION` 常量 + `FALLBACK_CHANGELOG` 最前新增一条 |
+| `app.min.js` | 压缩版常量 `M` + 日志数组 `D`（App 实际加载） |
+| APK | 由 `build.gradle` 生成 |
 
-> **`versionCode` 说明**：3.9.x 用 `主*100 + 次*10 + 补`（3.9.11 = 401）；4.0.0 若套公式会得 `400`（小于 401，安卓不允许降级），故 4.0.0 起改用 `4000`，后续 4.0.x = `4000 + 补`。
+当前版本 **v4.0.0**，`versionCode 4000`。3.9.x 用 `主*100+次*10+补`，若 4.0.0 套公式会得 400（低于 3.9.11 的 401，安卓禁止降级），故 4.0.0 起改用 4000 起跳，后续 4.0.x = 4000 + 补。
 
 ---
 
-## ⚠️ 开发注意事项
+## ⚠️ 开发注意事项（踩过的坑）
 
-1. **`app.min.js` 与 12 个源模块不同步**：App 实际加载的是压缩后的 `js/app.min.js`，其中含有源模块（`01-core.js` … `12-webdav.js`）里缺失的 WebDAV 恢复代码（`webdavList` + `mtime` 排序 + 自选弹窗）。**若从源模块重新 `esbuild` 生成 `app.min.js`，会丢失恢复功能**——重建前须先把缺失逻辑还原进 `12-webdav.js`。改完压缩 JS 务必 `node --check app.min.js` 校验语法。
-2. **`sanitizeName` 兜底陷阱**：上传文件名必须先判原始空值再 `sanitizeName`，否则空文件名会被兜底成 `worktime-backup.json`，导致日期命名失效。`BackupPlugin` 里的 `worktime-backup.json` 是**本地**备份默认名，与云端无关。
-3. **不要执行 `npx cap sync`**：前端唯一真相源是 `android/app/src/main/assets/public/`，App 直接从这里加载，无需同步。
+1. **`app.min.js` 与 12 个源模块不同步**：App 实际加载的是压缩后的 `app.min.js`，其中含有 12 个源模块里缺失的 WebDAV 恢复代码（`webdavList` + `mtime` 排序 + 自选恢复弹窗）。从源模块重新 `esbuild` 会**丢失恢复功能**；改完压缩 JS 务必用 `node --check app.min.js` 校验语法。
+2. **`sanitizeName` 兜底短路**：上传文件名必须先判原始空值再 `sanitizeName`，否则空文件名会被兜底成 `worktime-backup.json`，导致日期命名失效。`BackupPlugin` 里的 `worktime-backup.json` 是**本地**备份默认名，与云端无关。
+3. **改前端 = 改 `assets/public/`**：不要去找根级 `www/`，也不要 `npx cap sync`。
 
-> 完整的构建 / 版本 / 陷阱说明见仓库内 `交接说明.md`。
+> 完整说明见仓库内 `交接说明.md`。
 
 ---
 
 ## 🔐 权限
 
-仅申请 `INTERNET`（WebDAV 云端备份）、`RECEIVE_BOOT_COMPLETED` 与 `WAKE_LOCK`（后台自动备份）。备份 / 导入本地数据走系统 `MediaStore` 与文档选择器，**无需存储权限**。
+仅申请 `INTERNET`（WebDAV 云端备份）、`RECEIVE_BOOT_COMPLETED` 与 `WAKE_LOCK`（后台自动备份）。本地备份 / 导入走系统 `MediaStore` 与文档选择器，**无需存储权限**。
 
 ---
 
 ## 📄 许可证
 
-本项目采用 [MIT License](LICENSE)，可自由使用、修改与分发，唯需保留版权声明。版权所有者为「工时记录 App 贡献者」，如需署名个人或组织，请修改 `LICENSE` 中的 `Copyright` 行。
+本项目采用 [GNU GPL v3.0](LICENSE.md)（强 copyleft）：允许自由使用、修改与分发，但**衍生作品必须以相同许可证开源**，并保留版权与许可证声明。完整条款见 `LICENSE.md`。
