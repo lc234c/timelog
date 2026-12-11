@@ -1,0 +1,36 @@
+# ===== Node / 前端工具链 =====
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# ===== 本地环境配置（含本机 SDK 路径，切勿提交） =====
+local.properties
+*.local
+
+# ===== Gradle / 构建产物 =====
+.gradle/
+build/
+**/build/
+android/.gradle/
+android/app/build/
+android/build/
+*.apk
+*.aab
+
+# ===== IDE / 系统文件 =====
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+.vscode/
+settings.json
+
+# ===== 冗余前端副本（唯一真相源为 android/app/src/main/assets/public/） =====
+www/
+
+# ===== 其他 =====
+*.class
+*.log
+captures/
+.externalNativeBuild/
+.cxx/
