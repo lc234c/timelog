@@ -1,0 +1,9 @@
+// 已 vendored 内置 Capacitor 源码模块（无需 npm install 即可用 Android Studio 直接打开构建）。
+// 若使用 `npx cap sync` 重新生成工程，本文件会被还原为指向 node_modules 的路径，届时请先 `npm install`。
+//
+// 注意 projectDir 里的相对路径基准是 **settings.gradle 所在目录**（即 android/），
+// 不是 android/ 的父目录。原来写 '../vendor/...' 会解析到 worktime_extract/vendor（不存在），
+// 导致 :capacitor-android 被解析成一个空项目、报
+//「No matching configuration of project ':capacitor-android' was found」。
+include ':capacitor-android'
+project(':capacitor-android').projectDir = new File('vendor/capacitor-android/capacitor')

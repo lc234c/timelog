@@ -1,0 +1,19 @@
+{
+  "name": "worktime-app",
+  "version": "3.6.2",
+  "description": "工时记录 · 原生安卓 APP（Capacitor 转译 PWA + 原生备份/导入）",
+  "type": "module",
+  "scripts": {
+    "sync": "npx cap sync android",
+    "build": "npx cap build android",
+    "open": "npx cap open android"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  }
+}
