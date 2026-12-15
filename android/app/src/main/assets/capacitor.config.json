@@ -1,0 +1,12 @@
+{
+	"appId": "com.worktime.app",
+	"appName": "工时记录",
+	"webDir": "www",
+	"server": {
+		"androidScheme": "https"
+	},
+	"android": {
+		"allowMixedContent": true,
+		"captureInput": true
+	}
+}

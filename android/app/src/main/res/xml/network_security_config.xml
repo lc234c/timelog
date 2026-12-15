@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  工时记录 · 网络安全配置
+
+  背景：WebDAV 云备份需要支持局域网 NAS（群晖 / 威联通 / 路由器等），
+        这类设备普遍只提供 http://明文访问。而 targetSdk >= 28 时
+        Android 默认禁止明文流量，连原生 HttpURLConnection 也会被拦截。
+
+  为什么是全局放开而不是域名白名单：
+        <domain-config> 不支持 CIDR，无法表达「用户可能填任意 192.168.x.x」，
+        而局域网 NAS 的 IP 又常常是动态的，无法预先枚举。
+
+  安全取舍：
+        开启后应用内所有网络请求（含 WebView 内）都允许明文 http://。
+        本应用为离线优先的工时记录，且 WebDAV 凭据仅发往用户自己填写的地址，
+        风险可控；设置页已明确提示「http 会以明文传输账号密码，建议用 https」。
+
+  若将来决定只允许 https：把下面两处 cleartextTrafficPermitted 都改为 false
+  或直接删除本文件与 manifest 中的 networkSecurityConfig 引用即可。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <!-- 允许加载用户手动安装的证书（如自签名 NAS 证书），
+                 比在代码里全信任 TrustManager 更安全 -->
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
