@@ -336,7 +336,7 @@ function addOvertime(rec) {
     r.id = util.nextRecordId();
     S.otData.push(r);
     saveOT();
-    App.invalidate('otList', 'otSummary', 'salary', 'otReminder', 'selected');
+    App.invalidateOvertime();
     return r;
 }
 function updateOvertime(id, patch) {
@@ -349,7 +349,7 @@ function updateOvertime(id, patch) {
         if (h > 0) target.hours = util.round2(h);
     }
     saveOT();
-    App.invalidate('otList', 'otSummary', 'salary', 'otReminder', 'selected');
+    App.invalidateOvertime();
     return true;
 }
 function deleteOvertime(id) {
@@ -357,7 +357,7 @@ function deleteOvertime(id) {
     if (i < 0) return false;
     S.otData.splice(i, 1);
     saveOT();
-    App.invalidate('otList', 'otSummary', 'salary', 'otReminder', 'selected');
+    App.invalidateOvertime();
     return true;
 }
 function getOtByDate(dateKey) {

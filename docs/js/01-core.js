@@ -293,7 +293,9 @@ const dirtyMap = {};    // 待渲染标记
  *   表现就是：切了开关、点了按钮，数字纹丝不动。
  *
  * 做法：rAF 与 setTimeout 双双排队，谁先到谁执行，另一个作废。
- * 定时器兜底保证即使 rAF 被系统吞掉，界面也会在 ~48ms 内更新。 */
+ * 定时器兜底保证即使 rAF 被系统吞掉，界面也会在 ~16ms 内更新。
+ * 从 48ms 降到 16ms：正常情况 rAF 一帧内刷新，WebView 暂停 rAF 时
+ * 兜底也只多等一帧，显著改善「点完按钮才慢半拍」的体感。 */
 let _scheduled = false;
 let _rafId = 0;
 let _timerId = 0;
@@ -311,7 +313,7 @@ function _schedule() {
     if (typeof requestAnimationFrame === 'function') {
         try { _rafId = requestAnimationFrame(_doFlush); } catch (e) { _rafId = 0; }
     }
-    _timerId = setTimeout(_doFlush, 48);
+    _timerId = setTimeout(_doFlush, 16);
 }
 
 function registerRender(name, fn) {
@@ -321,6 +323,19 @@ function registerRender(name, fn) {
 function invalidate() {
     for (let i = 0; i < arguments.length; i++) dirtyMap[arguments[i]] = true;
     _schedule();
+}
+
+/* 加班数据变更后的统一刷新集合（v4.0.2 修复）。
+ * 加班会影响：日历格加班角标(calendar)、选中日加班卡片(selected)、
+ * 加班列表(otList)、加班汇总(otSummary)、加班管控提醒(otReminder)、
+ * 工资页加班费(salary)、统计页(tabStats)。
+ * 以前各入口各写一份、且普遍漏掉 calendar / selected，
+ * 导致「今天记加班」后不实时显示，点另一天再回来才出现 ——
+ * 因为 selectDate() 会刷全套，把漏掉的渲染器补上了。
+ * 统一走这里，杜绝今后新增入口再漏刷。 */
+function invalidateOvertime() {
+    invalidate('otList', 'otSummary', 'salary', 'otReminder',
+        'selected', 'calendar', 'tabStats');
 }
 
 function flushRender() {
@@ -337,6 +352,7 @@ App.CONST = CONST;
 App.util = util;
 App.registerRender = registerRender;
 App.invalidate = invalidate;
+App.invalidateOvertime = invalidateOvertime;
 App.flushRender = flushRender;
 App._renderFns = renderFns;
 App._dirtyMap = dirtyMap;

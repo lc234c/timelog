@@ -132,8 +132,12 @@ function renderHistoryList() {
             util.esc(range.start) + ' 至 ' + util.esc(range.end) + ' 期间，暂无打卡记录</div>';
         return;
     }
+    /* 限流：日期范围拉得很长时（上百天）逐条 innerHTML 拼接会明显卡住 UI，
+     * 只渲染最近 200 条并在末尾明确提示，避免「以为数据丢了」。 */
+    const MAX_ITEMS = 200;
+    const visible = keys.length > MAX_ITEMS ? keys.slice(0, MAX_ITEMS) : keys;
     const frag = document.createDocumentFragment();
-    keys.forEach((ds) => {
+    visible.forEach((ds) => {
         const rec = S.data[ds], st = rec.status, cfg = D.getShift(rec.shiftType);
         const item = document.createElement('div');
         item.className = 'history-item';
@@ -150,6 +154,12 @@ function renderHistoryList() {
             '<span class="history-footer-hours"><b>' + D.dayHours(rec).toFixed(2) + '</b> h</span></div>';
         frag.appendChild(item);
     });
+    if (keys.length > visible.length) {
+        const more = document.createElement('div');
+        more.style.cssText = 'text-align:center;color:#999;padding:10px;font-size:12px;';
+        more.textContent = '仅显示最近 ' + MAX_ITEMS + ' 条，缩小日期范围可查看更多';
+        frag.appendChild(more);
+    }
     box.textContent = '';
     box.appendChild(frag);
 }
@@ -403,10 +413,12 @@ function drawChart() {
         canvas.style.display = 'block';
     }
     renderChartSummary();
+    /* 空数据早退：无数据时不要碰 canvas，避免 getBoundingClientRect
+     * 同步布局 + 重设 canvas.width/height 强制清空画布。 */
+    if (!hasAny) return;
 
     const setup = setupCanvas(canvas, window.devicePixelRatio || 1);
     if (!setup) return;
-    if (!hasAny) return;
 
     const geo = paintChart(setup.ctx, setup.w, setup.h, series, {
         pad: { top: 18, right: 14, bottom: 26, left: 34 },

@@ -583,6 +583,17 @@ function promptTargetHours() {
  * ========================================================== */
 const FALLBACK_CHANGELOG = [
     {
+        version: '4.0.2', date: '2026-12-26', tag: '修复', items: [
+            '修复「今天记加班后不实时显示、点另一天再回来才出现」：新增统一刷新入口 invalidateOvertime()，加班新增/编辑/删除/批量登记及导入时同步刷新日历加班角标与选中日加班卡片',
+            '加班相关渲染集合收敛到一处，避免各入口漏刷 calendar / selected / otReminder'
+        ]
+    },
+    {
+        version: '4.0.1', date: '2026-12-26', tag: '优化', items: [
+            '前端渲染性能优化：刷新调度兜底 48ms→16ms、去重重复 invalidate、日历按格 diff 复用 DOM、图表空数据早退、历史列表限流 200 条并提示'
+        ]
+    },
+    {
         version: '4.0.0', date: '2026-11-02', tag: '版本', items: [
             '版本号升级至 4.0.0（里程碑大版本）'
         ]
@@ -966,7 +977,7 @@ const FALLBACK_CHANGELOG = [
         ]
     }
 ];
-let APP_VERSION = '4.0.0';
+let APP_VERSION = '4.0.2';
 let CHANGELOG = FALLBACK_CHANGELOG;
 
 function renderChangelog() {
@@ -1326,6 +1337,7 @@ function applyImportData(obj) {
         const rec = D.currentRecord();
         S.shiftType = rec ? D.normalizeShiftType(rec.shiftType) : S.shiftType;
         App.invalidate('otList', 'otSummary', 'leaveList', 'salary', 'dataStatus');
+        App.invalidateOvertime();
         App.calendar.commit();
         closeSettings();
         showToast('✅ 已导入 ' + count + ' 条记录' + extraInfo);
@@ -1629,6 +1641,7 @@ function importOtCsv(headers, dataRows, name) {
     });
     D.saveOT();
     App.invalidate('otList', 'otSummary', 'salary', 'dataStatus');
+    App.invalidateOvertime();
     closeSettings();
     showToast('✅ 已合并导入 ' + list.length + ' 条加班记录' + (skipped ? ('，跳过 ' + skipped + ' 条无效') : ''));
 }
@@ -1720,6 +1733,7 @@ function executeClearAllData() {
     S.view.y = S.selected.getFullYear();
     S.view.m = S.selected.getMonth();
     App.invalidate('otList', 'otSummary', 'leaveList', 'salary', 'dataStatus', 'calendar');
+    App.invalidateOvertime();
     App.calendar.commit();
     closeSettings();
     showToast('✅ 所有数据已清空（含打卡、工资配置、工资条、加班、请假、排班等）');
