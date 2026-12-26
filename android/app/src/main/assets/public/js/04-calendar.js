@@ -96,10 +96,19 @@ function renderCalendarView() {
         cells = [];
         util.eachDay(w.mon, w.sun, (d) => cells.push(buildDayCell(d)));
     }
-    const frag = document.createDocumentFragment();
-    cells.forEach((c) => frag.appendChild(c));
-    grid.textContent = '';
-    grid.appendChild(frag);
+    /* 增量更新：按格 diff 复用已有 DOM 节点。
+     * 原来 grid.textContent='' 会销毁整月 35~42 个格子再全量重建，
+     * 一次打卡只改 1 天却触发整块重排；现在只有内容真正变化的格子
+     * 才 replaceChild，其余节点原地复用。 */
+    const old = grid.children;
+    for (let i = 0; i < cells.length; i++) {
+        const n = cells[i], o = old[i];
+        if (o && o.dataset.date === n.dataset.date &&
+            o.className === n.className && o.innerHTML === n.innerHTML) continue;
+        if (o) grid.replaceChild(n, o);
+        else grid.appendChild(n);
+    }
+    while (grid.children.length > cells.length) grid.removeChild(grid.lastChild);
     if (App.els.collapseCal) App.els.collapseCal.textContent = S.calExpanded ? '▽' : '△';
 }
 
@@ -435,7 +444,7 @@ function smartPunch() {
     } finally {
         btn.style.opacity = '1';
         btn.disabled = false;
-        App.invalidate('stats');
+        /* commit() 已 invalidate('stats')，切勿重复排队一次全量渲染 */
     }
 }
 

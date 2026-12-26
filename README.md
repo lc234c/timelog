@@ -2,7 +2,7 @@
 
 个人工时打卡、统计、工资与排班管理工具。同一个仓库包含 **Web / PWA 版**（`docs/`，可直接在线访问）与 **安卓原生 App 版**（`android/`）。两版数据相互独立，可通过 JSON 备份互导。
 
-> 当前版本 **v4.0.0** · GNU GPL v3.0 · 零第三方前端库
+> 当前版本 **v4.0.2** · GNU GPL v3.0 · 零第三方前端库
 
 ## 🗂 仓库导航
 
@@ -25,7 +25,7 @@
 │   ├── app.min.css / style.css / schedule.css
 │   ├── js/01-core.js … 12-webdav.js   # 源码模块（供维护）
 │   ├── js/app.min.js         # 压缩产物（页面实际加载）
-│   ├── manifest.json / version.json   # PWA 清单 / 版本（4.0.0）
+│   ├── manifest.json / version.json   # PWA 清单 / 版本（4.0.2）
 │   ├── icon-192.png / icon-512.png / apple-touch-icon.png
 │   └── .nojekyll
 ├── android/                  # 安卓 App 完整工程
@@ -97,7 +97,7 @@ python -m http.server 8000     # 或 npx serve
 
 把「工时记录」Web 应用移植到安卓的原生 App：Capacitor 6 外壳 + **100% Kotlin** 原生插件，补齐本地备份与 WebDAV 云端备份能力。
 
-`v4.0.0` · Android 5.1+ (API 22) · Kotlin 1.9.22 · AGP 8.2.1 · Capacitor 6
+`v4.0.2` · Android 5.1+ (API 22) · Kotlin 1.9.22 · AGP 8.2.1 · Capacitor 6
 
 ### ✨ 功能特性
 
@@ -169,7 +169,7 @@ cd android
 | `app.min.js` | 压缩版常量 `M` + 日志数组 `D`（App 实际加载） |
 | APK | 由 `build.gradle` 生成 |
 
-当前 **v4.0.0**，`versionCode 4000`。3.9.x 用 `主*100+次*10+补`，4.0.0 起改用 4000 起跳保证单调递增。
+当前 **v4.0.2**，`versionCode 4002`。3.9.x 用 `主*100+次*10+补`，4.0.0 起改用 4000 起跳保证单调递增。
 
 ### ⚠️ 开发注意事项（踩过的坑）
 1. **`app.min.js` 与 12 源模块不同步**：App 实际加载压缩版，含源模块缺失的恢复代码（`webdavList` + `mtime` 排序 + 自选弹窗）。从源模块重新 `esbuild` 会**丢失恢复功能**；改完压缩 JS 务必 `node --check app.min.js`。
@@ -184,6 +184,13 @@ cd android
 ---
 
 ## 📋 更新日志（Web 版）
+
+### v4.0.2（2026-12-26）· 修复
+- 🐛 修复「今天记加班后不实时显示、点另一天再回来才出现」：新增统一刷新入口 `invalidateOvertime()`，加班新增 / 编辑 / 删除 / 批量登记及导入时同步刷新日历加班角标与选中日加班卡片
+- 🔧 加班相关渲染集合收敛到一处，避免各入口漏刷 calendar / selected / otReminder
+
+### v4.0.1（2026-12-26）· 优化
+- ⚡ 前端渲染性能优化：刷新调度兜底 48ms→16ms、去重重复 invalidate、日历按格 diff 复用 DOM、图表空数据早退、历史列表限流 200 条并提示
 
 ### v4.0.0（2026-11-02）· 里程碑
 - 🎉 版本号升级至 4.0.0，与安卓 App 版对齐

@@ -11,8 +11,8 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         // 4.0.0 大版本跳号：3.9.x 用 主*100+次*10+补（3.9.11=401），同式 4.0.0=400 会倒退，
         // 故 4.0.0 起改用 versionCode 4000，后续 4.0.x = 4000+补，保持单调递增
-        versionCode 4000
-        versionName "4.0.0"
+        versionCode 4002
+        versionName "4.0.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

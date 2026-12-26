@@ -262,7 +262,7 @@ function submitOvertime() {
             target.date = rec.date;
             App._markOtDirty();
             D.saveOT();
-            App.invalidate('otList', 'otSummary', 'salary');
+            App.invalidateOvertime();
         }
         editingOTId = null;
     } else {
@@ -461,7 +461,7 @@ function submitBatchOt() {
     });
     App.ui.showToast('已批量登记 ' + count + ' 天加班');
     toggleBatchOtMode();
-    App.invalidate('otList', 'otSummary', 'salary', 'calendar');
+    App.invalidateOvertime();
 }
 
 function cancelBatchOt() {
